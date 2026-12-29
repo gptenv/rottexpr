@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MIT -->
 # INTERFACES.md — lane 1 (WASM port) assumptions for the other lanes
 
-Date: 2026-11-18. These are assumptions, not verified facts, except where
+Date: 2026-11-18. This is a historical integration plan, not a report of files currently merged. Several listed deliverables were not committed. These are assumptions, not verified facts, except where
 a verification is cited. If an assumption is wrong, the owning lane should
 say so and lane 1 will adjust the build config / demo shell (never `src/`).
 

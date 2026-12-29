@@ -62,7 +62,6 @@ node --version   # emsdk's bundled node (v24.x); the project Node (nvm
 
 ## CI
 
-CI does not use a local emsdk: `.github/workflows/wasm.yml` clones
+The planned CI workflow (`.github/workflows/wasm.yml`, not currently included in this branch) would clone
 emsdk fresh on `ubuntu-latest` and runs `./emsdk install latest` on
-every build. The local emsdk exists only for iteration. The canonical
-build is CI.
+every build. The canonical build is intended to be CI; until the workflow and data are present, use local emsdk for iteration.

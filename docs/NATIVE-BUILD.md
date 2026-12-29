@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MIT -->
 # NATIVE-BUILD.md — Phase 1 verification report (lane 1)
 
-Date: 2026-11-18. Repo: `gptenv/rottexpr`, cloned at head `a5f3e1b`
+Historical lane report (not independently re-run in the current checkout). Date: 2026-11-18. Repo: `gptenv/rottexpr`, cloned at head `a5f3e1b`
 ("Update AGENTS.md"). All commands run in the lane's scratch clone
 (`lane-1-wasm/repo/`); `src/` was never edited.
 
@@ -42,7 +42,7 @@ was run once with shareware data as a negative control (see §4).
 ## 3. Shareware run to the menu — PASS (with Xvfb)
 
 Shareware data (local testing only, from `1rott13.zip`, see
-INTERFACES.md) was placed next to the binary; `$HOME` pointed at an
+wasm-INTERFACES.md) was placed next to the binary; `$HOME` pointed at an
 empty dir so the game's own config writes were observable.
 
 ```
