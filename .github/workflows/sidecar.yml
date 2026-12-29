@@ -1,0 +1,35 @@
+name: Sidecar
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+  workflow_dispatch:
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'push' && github.ref == 'refs/heads/master' && 'master' || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'push' && github.ref == 'refs/heads/master' }}
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify sidecar against the offline conformance suite
+        shell: bash
+        run: |
+          source "$NVM_DIR/nvm.sh"
+          nvm install --lts
+          nvm use --lts
+          npm install --ignore-scripts --no-audit --no-fund
+          npm run build
+          ROTT_DATA_DIR="$(mktemp -d)" node dist/server.js &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          curl --retry 10 --retry-connrefused --retry-delay 1 --fail http://localhost:8787/health
+          curl --fail http://localhost:8787/api/v1/state
+          test "$(curl -s -o /dev/null -w '%{http_code}' -H 'Origin: https://example.com' http://localhost:8787/health)" = 403
+          node tests/ws-conformance.mjs
