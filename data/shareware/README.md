@@ -65,5 +65,4 @@ engine file was touched by this lane.
 
 ## Upload note
 
-The nine binary files were staged locally and uploaded via the GitHub web UI:
-the API connector is text/UTF-8 only and cannot push binary files.
+The original lane reported uploading the nine files via the GitHub web UI. No binary files are present on this branch; this manifest alone does not establish that any upload succeeded.
