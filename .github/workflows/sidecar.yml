@@ -26,6 +26,7 @@ jobs:
           nvm use --lts
           npm install --ignore-scripts --no-audit --no-fund
           npm run build
+          node ../scripts/verify-example.mjs
           ROTT_DATA_DIR="$(mktemp -d)" node dist/server.js &
           pid=$!
           trap 'kill "$pid" 2>/dev/null || true' EXIT

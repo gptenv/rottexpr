@@ -9,6 +9,8 @@ input in, screen and save observation out. This directory holds one
 worked example, `example-script.js`, and this README documents how the
 layer works and where it stops.
 
+The bridge implementation and live game are not yet integrated on master. The following describes the intended interface; the example is verified only with a mock bridge API.
+
 ## The example: `example-script.js`
 
 A gentle "patrol" autopilot, registered under the name
@@ -157,7 +159,7 @@ behaviour is live on the next tick — no game restart, no page reload.
   standalone.
 - **Trust boundary.** Script code runs with the page's privileges and is
   only as safe as its author. Register scripts only from sources you
-  trust; the sidecar does no sandboxing beyond the bridge API.
+  trust; the bridge API is not a sandbox. Full page privileges remain available to code.
 - **Size and naming.** Code is capped at 1 MiB; names must match
   `^[a-zA-Z0-9][a-zA-Z0-9_-]*$`. Registration returns 503 when no bridge
   is connected — open the game page first.
