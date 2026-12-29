@@ -2,14 +2,13 @@
 # Generator usage guide
 
 How to point `@rott/webmcp-generator` at **any** OpenAPI 3.1 spec and get
-a WebMCP server for it. The generator is application-agnostic: it contains
+a local generated tools server for supported schema features. The generator is application-agnostic: it contains
 no ROTT-specific code. The worked example in this guide is the TaskBoard
 proof in `packages/webmcp-generator/examples/second-app/` — a tiny,
 unrelated app that exists precisely to demonstrate that any spec works.
 
 For the package's own reference, see
-`packages/webmcp-generator/README.md`. For the ROTT wiring that uses the
-same generator, see `packages/webmcp-generator/examples/rott-adapter/`.
+`packages/webmcp-generator/README.md`. A complete ROTT adapter is not yet merged; TaskBoard is the verified example.
 
 ## What the generator does
 
@@ -22,7 +21,7 @@ Output: a WebMCP server whose tools come from the spec's operations:
   `operationId` (sanitized to `[A-Za-z0-9_-]`), or from `method_path`
   (for example `get_tasks_by_id`) when an operation has no `operationId`;
 - an **input schema** (JSON Schema) merged from the operation's
-  path/query/header parameters and its `application/json` request body,
+  supported path/query parameters and its `application/json` request body,
   with `$ref`s to `#/components/schemas/...` resolved;
 - a **handler** that calls the same REST endpoint the tool was generated
   from, over HTTP to the configured base URL — the same functions as the
@@ -32,6 +31,8 @@ Operations marked `x-webmcp-disabled: true` are skipped: no tool is
 generated for them. The generator never talks to the application any
 other way — HTTP to the REST API, and the WebMCP surface. It never links
 into, modifies, or reads the memory of any engine.
+
+See the package README for supported OpenAPI features and current limitations: headers, cookies, mixed query/body fields, remote refs and complex serialization are not supported.
 
 ## Requirements
 
@@ -82,7 +83,7 @@ schemas, count) without needing the REST API to be running.
 ## Programmatic API
 
 ```js
-import { generateServerFromFile } from "@rott/webmcp-generator";
+import { generateServerFromFile } from "./dist/index.js";
 
 const server = generateServerFromFile("./openapi.yaml", {
   baseUrl: "http://localhost:8787",
@@ -91,15 +92,15 @@ console.log(server.manifest.toolCount, "tools");
 await server.listen(3200);
 const result = await server.executor.callTool("getState", {});
 // In a page with WebMCP (native or polyfill):
-await server.registerInBrowser();
+// Browser adapter is experimental and is not verified in native Chrome.
+// import { registerToolsWithWebMCP } from "@rott/webmcp-generator";
+// await registerToolsWithWebMCP(server.tools, server.executor);
 ```
 
 Entry points (all exported from the package index):
 
-- `generateServer(spec, ctx)` / `generateServerFromFile(specPath, ctx)` /
-  `generateServerFromText(specText, ctx)` — one-call wiring. Returns a
-  server object with `spec`, `tools`, `manifest`, `executor`,
-  `jsonRpcHandler`, `registerInBrowser()`, `detectWebMCP()`, and
+- `generateServer(spec, ctx)` / `generateServerFromFile(specPath, ctx)` — one-call wiring. Returns a
+  server object with `tools`, `manifest`, `executor`, and
   `listen(port)` (port `0` = OS-assigned). The same executor backs both
   the Node server and browser registration, so behaviour matches on both
   transports.
@@ -110,8 +111,6 @@ Entry points (all exported from the package index):
   execution + HTTP serving (`src/runtime.ts`).
 - `detectWebMCP()` / `registerToolsWithWebMCP(tools, executor)` — browser
   registration (`src/browser.ts`).
-- `loadSpecFile(path)` / `loadSpecFromText(text)` / `SpecLoadError` — spec
-  loading (`src/loadSpec.ts`).
 
 The handler context `ctx` is `{ baseUrl }`: the base URL of the REST API
 the generated handlers call.
@@ -124,8 +123,7 @@ the generated handlers call.
   the tool is named `method_path` (for example `get_tasks_by_id`) —
   usable, but harder for an agent to guess, so prefer explicit
   `operationId`s.
-- **Parameters and request bodies become the input schema.** Path, query,
-  and header parameters plus the `application/json` request body are
+- **Parameters and request bodies become the input schema.** Path and supported scalar query parameters plus the `application/json` request body are
   merged into one JSON Schema per tool. `$ref`s under
   `#/components/schemas/...` are resolved, so shared schemas work.
   Describe each parameter and body field: the `description` text is what
@@ -134,13 +132,7 @@ the generated handlers call.
   operation stays in the spec and in the REST API; it just gets no tool.
   Use this for destructive or admin operations you do not want agents to
   reach.
-- **YAML support is a subset parser.** `loadSpecFile` / `loadSpecFromText`
-  accept JSON, or YAML via a small built-in subset parser: nested maps,
-  `- ` lists, quoted/plain scalars, numbers, booleans, null, literal `|`
-  and folded `>` block scalars, and flow collections of scalars
-  (`[a, b]`, `{k: v}`). Anchors, aliases, tags, and block scalars in list
-  items are rejected with a clear `SpecLoadError`. For full YAML, convert
-  the spec to JSON first.
+- **YAML input** is parsed using the YAML package, as exercised by the TaskBoard example.
 - **Responses do not affect generation.** Tools are generated from
   operations, parameters, and request bodies only; response schemas are
   ignored. The handler returns whatever the REST endpoint returns.
@@ -225,22 +217,18 @@ curl -X POST http://localhost:3200/ \
 
 This is how agents and tests drive the tools without a browser.
 
-### Browser (native WebMCP or polyfill)
+### Experimental browser adapter
 
-`registerInBrowser()` registers the same tools with
+`registerToolsWithWebMCP(tools, executor)` attempts to register the same tools with
 `navigator.modelContext` — native WebMCP where the browser supports it,
 or the `w3c-oss/webmcp-polyfill` where it does not. `detectWebMCP()`
 reports which case applies. The browser registration uses the same
 executor as the Node server, so a tool behaves identically in the page
-and over HTTP. Note the origin-trial status of native WebMCP in Chrome
-is time-limited (the trial runs to Mar 30, 2027); the polyfill is the
-fallback when native support is absent.
+and over HTTP. Note native browser support and interoperability have not been verified here. The HTTP JSON-RPC interface has been verified locally and is not a complete MCP transport.
 
 ## Troubleshooting
 
-- **`SpecLoadError` on load** — the spec uses YAML the subset parser
-  rejects (anchors, aliases, tags, block scalars in list items). Convert
-  the spec to JSON and retry; JSON loads without the subset limits.
+- **Parse error on load** — check that the JSON or YAML is valid and contains a paths object.
 - **Tool calls fail with connection errors** — the REST API is not
   running at `--base-url`, or the base URL is wrong. The generator only
   proxies; check the API itself first (`curl <base-url>` on a known
@@ -265,7 +253,7 @@ fallback when native support is absent.
 
 ```sh
 cd packages/webmcp-generator
-npm test   # node --test; 11 tests, no external services
+npm test   # builds and runs 13 TaskBoard mock integration checks
 ```
 
 ## License

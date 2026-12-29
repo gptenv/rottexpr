@@ -26,3 +26,4 @@ jobs:
           nvm use --lts
           npm install --ignore-scripts --no-audit --no-fund
           npm test
+          node dist/cli.js --spec examples/second-app/taskboard-openapi.yaml --base-url http://localhost:3101 --list-only | jq -e '.toolCount == 4'
