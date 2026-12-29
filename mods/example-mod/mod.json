@@ -1,0 +1,25 @@
+{
+  "description": "Example data-driven manifest showing pistol damage, guard health, and pickup configuration values. These are illustrative script-layer inputs only, not verified changes to engine mechanics.",
+  "enemies": {
+    "Guard": {
+      "health": 120,
+      "note": "Stock guard health is lower; this makes the first guards take one more pistol hit."
+    }
+  },
+  "id": "double-damage",
+  "levels": {
+    "E1L1": {
+      "extraHealthPickups": 4,
+      "note": "Four extra health pickups placed by the script layer / level logic on episode 1, level 1."
+    }
+  },
+  "name": "Double Damage (example)",
+  "version": "0.1.0",
+  "wadOverlays": [],
+  "weapons": {
+    "Pistol": {
+      "damage": 40,
+      "note": "Stock pistol damage is lower; 40 roughly doubles it."
+    }
+  }
+}
