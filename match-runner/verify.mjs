@@ -114,6 +114,19 @@ try {
 }
 check("comm-bat with 1 agent is rejected", rejected);
 
+const escaped = (await import("./match-runner.mjs")).renderLeaderboardHTML({
+  leaderboard: [{ agent: "<script>alert(1)</script>", wins: 0, matches: 0, bestScore: 0 }],
+});
+check("leaderboard escapes agent-provided markup", escaped.includes("&lt;script&gt;") && !escaped.includes("<script>"));
+
+let duplicateRejected = false;
+try {
+  await runner.startMatch({ format: "comm-bat", agents: ["same", "same"] });
+} catch (error) {
+  duplicateRejected = /unique/.test(error.message);
+}
+check("duplicate agent names rejected", duplicateRejected);
+
 console.log(failures === 0 ? "\nALL CHECKS PASSED" : `\n${failures} CHECK(S) FAILED`);
 console.log(`results dir (kept for inspection): ${dir}`);
 process.exit(failures === 0 ? 0 : 1);

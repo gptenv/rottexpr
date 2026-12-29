@@ -5,12 +5,14 @@ Runs ROTT agent matches through the published WebMCP tools only.
 
 ## Run a match (programmatic)
 
+This example requires the generator build and the OpenAPI contract, which are not included in this PR.
+
 ```js
 import { generateServerFromFile } from "../packages/webmcp-generator/dist/index.js";
 import { createMatchRunner } from "./match-runner.mjs";
 
 const server = generateServerFromFile(
-  "/home/hatch/workspace/rott-fleet/lane-2-sidecar/outputs/docs/openapi.yaml",
+  "./docs/openapi.yaml",
   { baseUrl: "http://localhost:8787" },
 );
 const runner = createMatchRunner({
@@ -54,8 +56,7 @@ console.log(result.winner, result.scores);
 The bridge observes one game state, not per-agent frag counts, so there
 is no per-agent score in the published interfaces. Agents report their
 score through chat (`sendChat` with text `score: <n>`, `from` = agent
-id); the runner reads them back with `listChat` and cross-checks
-against the observable `getState().score` when non-null. A match whose
+id); the runner reads them back with `listChat` and records separately the observable `getState().score` when non-null. A match whose
 agents never report a score is recorded with `winner: null` and
 `endReason: "scores-unobserved"` — never invented.
 
@@ -69,7 +70,7 @@ agents never report a score is recorded with `winner: null` and
 ## Verification
 
 ```sh
-node verify.mjs   # 10 checks against a scripted mock tool backend, exit 0
+node verify.mjs   # 12 checks against a scripted mock tool backend, exit 0
 ```
 
 The mock (`mock-agents.mjs`) implements the ROTT tools in memory with

@@ -20,8 +20,8 @@
  * (ObservableState), not per-agent frag counts; there is no per-agent
  * score in the published interfaces. So agents report their score
  * through the chat channel (`sendChat` with text `score: <n>`, from =
- * agent id) and the runner reads them back with `listChat`, cross-checking
- * against the observable `getState().score` when it is non-null. A match
+ * agent id) and the runner reads them back with `listChat`, recording
+ * the observable `getState().score` separately when it is non-null. A match
  * whose agents never report a score is recorded with winner `null` and
  * endReason `scores-unobserved` — never invented.
  *
@@ -59,7 +59,7 @@ export function createMatchRunner(deps) {
   }
 
   async function collectScores(agentNames) {
-    const scores = {};
+    const scores = Object.create(null);
     try {
       const messages = await tool("listChat", {});
       if (Array.isArray(messages)) {
@@ -121,7 +121,7 @@ export function createMatchRunner(deps) {
 
   async function rebuildLeaderboard() {
     const results = await loadResults();
-    const board = {};
+    const board = Object.create(null);
     for (const result of results) {
       for (const name of result.agents ?? []) {
         board[name] ??= { agent: name, wins: 0, matches: 0, bestScore: 0, lastPlayed: null };
@@ -164,7 +164,11 @@ export function createMatchRunner(deps) {
     if (format === "score-attack" && agents.length < 1) {
       throw new Error("score-attack needs at least 1 agent");
     }
-    const agentNames = agents.map((a) => a.name);
+    const agentNames = agents.map((a) => a?.name);
+    if (agentNames.some((name) => typeof name !== "string" || !name.trim()) ||
+        new Set(agentNames).size !== agentNames.length) {
+      throw new Error("agent names must be nonempty and unique");
+    }
     const fragLimit = config.fragLimit ?? 10;
     const timeLimitSec = config.timeLimitSec ?? 300;
     const episode = config.episode ?? 1;
@@ -192,7 +196,7 @@ export function createMatchRunner(deps) {
 
     if (format === "score-attack") {
       // Each agent plays its own run; highest score wins.
-      const scores = {};
+      const scores = Object.create(null);
       for (const name of agentNames) {
         await tool("newGame", { episode, level, difficulty });
         const deadline = Date.now() + timeLimitSec * 1000;
@@ -275,12 +279,14 @@ export function createMatchRunner(deps) {
 
 /** Render a leaderboard object as a standalone HTML page. */
 export function renderLeaderboardHTML(board) {
+  const escape = (value) => String(value).replace(/[&<>"']/g, (char) =>
+    ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
   const rows = (board.leaderboard ?? [])
     .map(
       (entry) =>
-        `<tr><td>${entry.agent}</td><td>${entry.wins}</td>` +
-        `<td>${entry.matches}</td><td>${entry.bestScore}</td>` +
-        `<td>${entry.lastPlayed ?? "—"}</td></tr>`,
+        `<tr><td>${escape(entry.agent)}</td><td>${escape(entry.wins)}</td>` +
+        `<td>${escape(entry.matches)}</td><td>${escape(entry.bestScore)}</td>` +
+        `<td>${escape(entry.lastPlayed ?? "—")}</td></tr>`,
     )
     .join("\n");
   return `<!DOCTYPE html>
@@ -289,7 +295,7 @@ export function renderLeaderboardHTML(board) {
 <style>body{font-family:system-ui,sans-serif;background:#14161a;color:#e6e8eb;padding:16px}
 table{border-collapse:collapse}td,th{border:1px solid #333842;padding:6px 12px;text-align:left}</style>
 </head><body><h1>ROTT — Leaderboard</h1>
-<p>Updated ${board.updatedAt ?? "never"}.</p>
+<p>Updated ${escape(board.updatedAt ?? "never")}.</p>
 <table><tr><th>Agent</th><th>Wins</th><th>Matches</th><th>Best score</th><th>Last played</th></tr>
 ${rows || '<tr><td colspan="5">No matches recorded yet.</td></tr>'}
 </table></body></html>
