@@ -57,7 +57,7 @@ function requireString(v: unknown, field: string): string {
 }
 
 /** Pick the known observable-state keys out of a bridge observation. */
-function toObservation(result: unknown): Partial<ObservableState> {
+export function toObservation(result: unknown): Partial<ObservableState> {
   if (!isRecord(result)) return {};
   const out: Partial<ObservableState> = {};
   const state = isRecord(result.state) ? result.state : result;

@@ -8,8 +8,8 @@ memory, never claims runtime C recompilation.
 
 ## Layout (mirrors repo-relative paths)
 
-- `docs/openapi.yaml` — the source of truth: 30 paths, 36 operations.
-- `docs/websocket.md` — channels `game.state`, `game.events`,
+- The original OpenAPI document is missing from the repository. The current 36-operation route table is reconstructed from the existing handlers and lane documentation.
+- WebSocket channels `game.state`, `game.events`,
   `game.deltas`, `game.chat`; messages `{type, seq, ts, payload}`.
 - `server/` — TypeScript sidecar (Node 26 via nvm).
   - `package.json`, `tsconfig.json`
@@ -40,10 +40,10 @@ source ~/.bashrc   # nvm Node 26 wins
 cd server
 npm install        # rolling targets: ws, typescript, @types/*
 npm run build
-npm start          # http://localhost:8787
+npm start          # http://localhost:8787 (loopback only)
 ```
 
-Then open the game page (with `bridge/rott-bridge.js` included) and:
+For a game page on another local port, set `ROTT_ALLOWED_ORIGINS` explicitly to the exact trusted origin (e.g. http://localhost:8000). Do not expose this privileged control interface to untrusted clients. Then open the game page (with `bridge/rott-bridge.js` included) and:
 
 ```sh
 curl http://localhost:8787/health
@@ -55,8 +55,6 @@ curl -X POST http://localhost:8787/api/v1/input/key \
 
 ## Verification
 
-See the lane delivery report. Type-checked with `tsc --noEmit`,
-bridge checked with `node --check`, spec validated as YAML, and every
-spec operation cross-checked against a handler in `handlers.ts`.
+The TypeScript build and offline REST/WS conformance tests pass locally. The original OpenAPI document is unavailable; full schema parity and live bridge driving remain unverified.
 Live game driving is integration-outstanding: it needs lane 1's WASM
 build + game page.
