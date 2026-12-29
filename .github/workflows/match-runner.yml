@@ -1,0 +1,25 @@
+name: Match runner
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+  workflow_dispatch:
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'push' && github.ref == 'refs/heads/master' && 'master' || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'push' && github.ref == 'refs/heads/master' }}
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install current Node LTS with nvm and run mock verification
+        shell: bash
+        run: |
+          source "$NVM_DIR/nvm.sh"
+          nvm install --lts
+          nvm use --lts
+          node --version
+          node match-runner/verify.mjs
