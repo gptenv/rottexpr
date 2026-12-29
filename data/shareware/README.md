@@ -1,14 +1,13 @@
 # Shareware game data (`data/shareware/`)
 
-This directory holds the nine **shareware game-data files** for
+This directory documents the nine expected **shareware game-data files** for
 *Rise of the Triad* (1994, Apogee Software) — the data the GPL engine in
 `src/` (and its WASM build) needs to run the shareware episode.
 
 ## Provenance
 
-These files come from the ROTT shareware release (v1.3), released for free
-distribution as shareware. They were copied from the lane-1 WASM workspace
-`data-shareware/` set.
+The files listed below were reported to come from the ROTT shareware release (v1.3), released for free
+distribution as shareware. The historical lane-1 WASM workspace reportedly held the `data-shareware/` set. **Only this manifest is checked in; the actual files are not included.** Obtain the shareware distribution under its applicable redistribution terms and verify the hashes before use.
 
 **Registered game data is NOT included and must NEVER be committed to this
 repo** (repo `AGENTS.md` rule): `DARKWAR.WAD`, `DARKWAR.RTC`, `DARKWAR.RTL`,
@@ -28,7 +27,7 @@ repo** (repo `AGENTS.md` rule): `DARKWAR.WAD`, `DARKWAR.RTC`, `DARKWAR.RTL`,
 | `REMOTE1.RTS` | 110,484 | `7901e0102436b3d153a747e1d7b7fe18a4af113701e4dc9ba4764fb997d7d88b` |
 | `VENDOR.DOC` | 7,752 | `a8a73af0f5f46e975d005becfac692c48c097dc43b9230a32c0734801c9df701` |
 
-Total: 6,858,185 bytes. Checksums verified locally 2026-11-18.
+Total: 6,858,185 bytes. Checksums recorded by the original lane on 2026-11-18; data is absent in this checkout and could not be reverified.
 
 What each file is:
 
@@ -43,8 +42,8 @@ What each file is:
 
 `Makefile.emcc` (repo root) uses `--preload-file data/shareware` to bundle
 these files into the Emscripten virtual filesystem at build time; the engine
-reads them from the VFS at runtime. The CI workflow
-`.github/workflows/wasm.yml` runs a `validate-data` step that fails until
+reads them from the VFS at runtime. The planned CI workflow
+`.github/workflows/wasm.yml` would run a `validate-data` step that fails until
 these files are present.
 
 ## Verifying the files
